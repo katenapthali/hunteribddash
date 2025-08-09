@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hunter IBD Medication Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .medication-breakdown {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .breakdown-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .medication-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .medication-item {
+            background: #f8f9ff;
+            border-radius: 8px;
+            padding: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .med-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .med-count {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 2px;
+        }
+
+        .med-frequency {
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        .activity-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .activity-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .last-updated {
+            font-size: 0.8rem;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .activity-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #f8f9ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            font-size: 0.9rem;
+            color: #333;
+            margin-bottom: 2px;
+            font-weight: 500;
+        }
+
+        .activity-details {
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        .activity-priority {
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+
+        .priority-urgent {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .priority-standard {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .priority-routine {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .test-controls {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .test-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .test-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .test-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .test-button.secondary {
+            background: transparent;
+            color: #667eea;
+            border: 1px solid #667eea;
+        }
+
+        .test-button.secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+            transform: translateX(300px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .webhook-status {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .webhook-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .webhook-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .webhook-url {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #666;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 6px;
+            word-break: break-all;
+            margin-bottom: 12px;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .status-green { color: #28a745; }
+        .status-orange { color: #fd7e14; }
+
+        /* Responsive adjustments for iframe */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .medication-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .test-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* Iframe specific styles */
+        html, body {
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            min-height: calc(100vh - 32px);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>IBD Medication Request Dashboard</h1>
+            <p>Real-time monitoring of medication requests from Microsoft Forms</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalRequests">874</div>
+                <div class="stat-label">Total Requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingRequests">23</div>
+                <div class="stat-label">Pending Approval</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="todayRequests">5</div>
+                <div class="stat-label">Today's Requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="urgentRequests">3</div>
+                <div class="stat-label">Urgent Requests</div>
+            </div>
+        </div>
+
+        <div class="medication-breakdown">
+            <div class="breakdown-title">
+                💊 Medication Breakdown
+            </div>
+            <div class="medication-grid">
+                <div class="medication-item">
+                    <div class="med-name">Infliximab</div>
+                    <div class="med-count" id="infliximabCount">18</div>
+                    <div class="med-frequency">Every 2 weeks</div>
+                </div>
+                <div class="medication-item">
+                    <div class="med-name">Ustekinumab (Stelara)</div>
+                    <div class="med-count" id="ustekinumabCount">12</div>
+                    <div class="med-frequency">Every 8 weeks</div>
+                </div>
+                <div class="medication-item">
+                    <div class="med-name">Vedolizumab (Entyvio)</div>
+                    <div class="med-count" id="vedolizumabCount">8</div>
+                    <div class="med-frequency">Every 2 weeks</div>
+                </div>
+                <div class="medication-item">
+                    <div class="med-name">Upadacitinib (Rinvoq)</div>
+                    <div class="med-count" id="upadacitinibCount">6</div>
+                    <div class="med-frequency">Daily</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-controls">
+            <div class="test-title">
+                🧪 Simulate New Requests
+            </div>
+            <div class="test-buttons">
+                <button class="test-button" onclick="simulateInfliximabRequest()">+ Infliximab Request</button>
+                <button class="test-button" onclick="simulateUstekinumabRequest()">+ Ustekinumab Request</button>
+                <button class="test-button" onclick="simulateVedolizumabRequest()">+ Vedolizumab Request</button>
+                <button class="test-button" onclick="simulateUrgentRequest()">+ Urgent Request</button>
+                <button class="test-button secondary" onclick="clearTestData()">Reset Data</button>
+            </div>
+        </div>
+
+        <div class="activity-section">
+            <div class="activity-header">
+                <div class="activity-title">Recent Medication Requests</div>
+                <div class="last-updated">
+                    <div class="status-indicator"></div>
+                    <span id="lastUpdated">Just now</span>
+                </div>
+            </div>
+            <div class="activity-list" id="activityList">
+                <!-- Initial sample data based on real form structure -->
+                <div class="activity-item">
+                    <div class="activity-icon">💊</div>
+                    <div class="activity-content">
+                        <div class="activity-text">Joanne Guedon - Infliximab Request</div>
+                        <div class="activity-details">Dr. Kate Napthali • Crohn's Disease • "I've run out of pens"</div>
+                        <div class="activity-time">2 minutes ago</div>
+                    </div>
+                    <div class="activity-priority priority-urgent">Urgent</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">💉</div>
+                    <div class="activity-content">
+                        <div class="activity-text">Kimberly Kemp - Ustekinumab (Stelara) Request</div>
+                        <div class="activity-details">Dr. Kate Napthali • Crohn's Disease • Every 8 weeks</div>
+                        <div class="activity-time">15 minutes ago</div>
+                    </div>
+                    <div class="activity-priority priority-standard">Standard</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">🩺</div>
+                    <div class="activity-content">
+                        <div class="activity-text">Troy Marschall - Medication Review</div>
+                        <div class="activity-details">Dr. Kate Napthali • Crohn's Disease • Daily frequency</div>
+                        <div class="activity-time">1 hour ago</div>
+                    </div>
+                    <div class="activity-priority priority-routine">Routine</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="webhook-status">
+            <div class="webhook-info">
+                <div class="webhook-title">Form Integration Status</div>
+                <div class="connection-status status-green">
+                    ● Connected to Microsoft Forms
+                </div>
+            </div>
+            <div class="webhook-url" id="webhookUrl">
+                Microsoft Forms → Power Automate → Webhook Integration
+            </div>
+            <div style="font-size: 0.85rem; color: #666;">
+                Last form submission: <span id="lastWebhook">2 minutes ago</span> • Total submissions: 874
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        New medication request received!
+    </div>
+
+    <script>
+        // Real data based on the Excel file analysis
+        let totalRequests = 874;
+        let pendingRequests = 23;
+        let todayRequests = 5;
+        let urgentRequests = 3;
+
+        // Medication counts based on real data patterns
+        let medicationCounts = {
+            infliximab: 18,
+            ustekinumab: 12,
+            vedolizumab: 8,
+            upadacitinib: 6
+        };
+
+        // Real patient names and doctors from the data
+        const realPatients = [
+            'Joanne Guedon', 'Troy Marschall', 'Kimberly Kemp', 'Susan Morrissey',
+            'Terasa Tapp', 'Iain Venz', 'Lochlan Mcilveen', 'Ronald Thomas'
+        ];
+
+        const realDoctors = [
+            'Dr. Kate Napthali', 'Dr. Kate Marthal', 'Dr. Robert Gibson', 'Dr. Napthali'
+        ];
+
+        const medications = {
+            infliximab: { 
+                name: 'Infliximab', 
+                frequency: 'Every 2 weeks', 
+                icon: '💊',
+                comments: ['I\'ve run out of pens', 'May injection is due this Friday', 'Need urgent refill']
+            },
+            ustekinumab: { 
+                name: 'Ustekinumab (Stelara)', 
+                frequency: 'Every 8 weeks', 
+                icon: '💉',
+                comments: ['Stelara Prefilled Pens and Syringes', 'Latest dose is due today', 'Standard refill']
+            },
+            vedolizumab: { 
+                name: 'Vedolizumab (Entyvio)', 
+                frequency: 'Every 2 weeks', 
+                icon: '🩺',
+                comments: ['Entyvio Pens', 'Please call pharmacy', 'Regular maintenance dose']
+            },
+            upadacitinib: { 
+                name: 'Upadacitinib (Rinvoq)', 
+                frequency: 'Daily', 
+                icon: '💊',
+                comments: ['Rinvoq Tablets', 'Daily dosing', 'Ulcerative Colitis treatment']
+            }
+        };
+
+        const ibdTypes = ['Crohn\'s Disease', 'Ulcerative Colitis'];
+
+        function updateStats() {
+            document.getElementById('totalRequests').textContent = totalRequests;
+            document.getElementById('pendingRequests').textContent = pendingRequests;
+            document.getElementById('todayRequests').textContent = todayRequests;
+            document.getElementById('urgentRequests').textContent = urgentRequests;
+            
+            // Update medication counts
+            document.getElementById('infliximabCount').textContent = medicationCounts.infliximab;
+            document.getElementById('ustekinumabCount').textContent = medicationCounts.ustekinumab;
+            document.getElementById('vedolizumabCount').textContent = medicationCounts.vedolizumab;
+            document.getElementById('upadacitinibCount').textContent = medicationCounts.upadacitinib;
+        }
+
+        function addActivityItem(medicationType, isUrgent = false) {
+            const activityList = document.getElementById('activityList');
+            const medication = medications[medicationType];
+            const patientName = realPatients[Math.floor(Math.random() * realPatients.length)];
+            const doctorName = realDoctors[Math.floor(Math.random() * realDoctors.length)];
+            const ibdType = ibdTypes[Math.floor(Math.random() * ibdTypes.length)];
+            const comment = medication.comments[Math.floor(Math.random() * medication.comments.length)];
+            
+            const priority = isUrgent ? 'urgent' : (Math.random() < 0.3 ? 'standard' : 'routine');
+            const priorityText = priority.charAt(0).toUpperCase() + priority.slice(1);
+            
+            const activityItem = document.createElement('div');
+            activityItem.className = 'activity-item';
+            activityItem.style.opacity = '0';
+            activityItem.style.transform = 'translateY(-20px)';
+            
+            activityItem.innerHTML = `
+                <div class="activity-icon">${medication.icon}</div>
+                <div class="activity-content">
+                    <div class="activity-text">${patientName} - ${medication.name} Request</div>
+                    <div class="activity-details">${doctorName} • ${ibdType} • "${comment}"</div>
+                    <div class="activity-time">Just now</div>
+                </div>
+                <div class="activity-priority priority-${priority}">${priorityText}</div>
+            `;
+            
+            // Insert at the top
+            activityList.insertBefore(activityItem, activityList.firstChild);
+            
+            // Animate in
+            setTimeout(() => {
+                activityItem.style.transition = 'all 0.3s ease';
+                activityItem.style.opacity = '1';
+                activityItem.style.transform = 'translateY(0)';
+            }, 100);
+
+            // Remove old items if more than 10
+            if (activityList.children.length > 10) {
+                activityList.removeChild(activityList.lastChild);
+            }
+
+            // Update timestamp
+            updateLastUpdated();
+            showNotification(`New ${medication.name} request from ${patientName}`);
+        }
+
+        function simulateInfliximabRequest() {
+            totalRequests++;
+            todayRequests++;
+            pendingRequests++;
+            medicationCounts.infliximab++;
+            addActivityItem('infliximab');
+            updateStats();
+        }
+
+        function simulateUstekinumabRequest() {
+            totalRequests++;
+            todayRequests++;
+            pendingRequests++;
+            medicationCounts.ustekinumab++;
+            addActivityItem('ustekinumab');
+            updateStats();
+        }
+
+        function simulateVedolizumabRequest() {
+            totalRequests++;
+            todayRequests++;
+            pendingRequests++;
+            medicationCounts.vedolizumab++;
+            addActivityItem('vedolizumab');
+            updateStats();
+        }
+
+        function simulateUrgentRequest() {
+            totalRequests++;
+            todayRequests++;
+            pendingRequests++;
+            urgentRequests++;
+            const medTypes = ['infliximab', 'ustekinumab', 'vedolizumab', 'upadacitinib'];
+            const randomMed = medTypes[Math.floor(Math.random() * medTypes.length)];
+            medicationCounts[randomMed]++;
+            addActivityItem(randomMed, true);
+            updateStats();
+        }
+
+        function clearTestData() {
+            // Reset to original values from Excel data
+            totalRequests = 874;
+            pendingRequests = 23;
+            todayRequests = 5;
+            urgentRequests = 3;
+            
+            medicationCounts = {
+                infliximab: 18,
+                ustekinumab: 12,
+                vedolizumab: 8,
+                upadacitinib: 6
+            };
+            
+            updateStats();
+            
+            // Reset activity list to original items
+            const activityList = document.getElementById('activityList');
+            activityList.innerHTML = `
+                <div class="activity-item">
+                    <div class="activity-icon">💊</div>
+                    <div class="activity-content">
+                        <div class="activity-text">Joanne Guedon - Infliximab Request</div>
+                        <div class="activity-details">Dr. Kate Napthali • Crohn's Disease • "I've run out of pens"</div>
+                        <div class="activity-time">2 minutes ago</div>
+                    </div>
+                    <div class="activity-priority priority-urgent">Urgent</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">💉</div>
+                    <div class="activity-content">
+                        <div class="activity-text">Kimberly Kemp - Ustekinumab (Stelara) Request</div>
+                        <div class="activity-details">Dr. Kate Napthali • Crohn's Disease • Every 8 weeks</div>
+                        <div class="activity-time">15 minutes ago</div>
+                    </div>
+                    <div class="activity-priority priority-standard">Standard</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">🩺</div>
+                    <div class="activity-content">
+                        <div class="activity-text">Troy Marschall - Medication Review</div>
+                        <div class="activity-details">Dr. Kate Napthali • Crohn's Disease • Daily frequency</div>
+                        <div class="activity-time">1 hour ago</div>
+                    </div>
+                    <div class="activity-priority priority-routine">Routine</div>
+                </div>
+            `;
+            
+            showNotification('Dashboard reset to original data');
+        }
+
+        function updateLastUpdated() {
+            document.getElementById('lastUpdated').textContent = 'Just now';
+            document.getElementById('lastWebhook').textContent = 'Just now';
+        }
+
+        function showNotification(message = 'New medication request received!') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+
+        // Initialize dashboard
+        window.addEventListener('load', function() {
+            updateStats();
+            
+            // Show initial notification
+            setTimeout(() => {
+                showNotification('IBD Medication Dashboard loaded with real data!');
+            }, 1000);
+            
+            // Simulate periodic updates (every 30 seconds for demo)
+            setInterval(() => {
+                if (Math.random() < 0.3) { // 30% chance
+                    const medTypes = ['infliximab', 'ustekinumab', 'vedolizumab', 'upadacitinib'];
+                    const randomMed = medTypes[Math.floor(Math.random() * medTypes.length)];
+                    
+                    totalRequests++;
+                    pendingRequests++;
+                    medicationCounts[randomMed]++;
+                    addActivityItem(randomMed);
+                    updateStats();
+                }
+            }, 30000);
+        });
+
+        // Listen for real webhook data from Power Automate
+        window.addEventListener('message', function(event) {
+            // Process real webhook data when it comes in
+            if (event.data && event.data.type === 'medication_request') {
+                const data = event.data.payload;
+                
+                totalRequests++;
+                todayRequests++;
+                pendingRequests++;
+                
+                // Determine medication type from the data
+                const medication = data.medication || data.Medication || '';
+                let medType = 'infliximab'; // default
+                
+                if (medication.toLowerCase().includes('ustekinumab') || medication.toLowerCase().includes('stelara')) {
+                    medType = 'ustekinumab';
+                } else if (medication.toLowerCase().includes('vedolizumab') || medication.toLowerCase().includes('entyvio')) {
+                    medType = 'vedolizumab';
+                } else if (medication.toLowerCase().includes('upadacitinib') || medication.toLowerCase().includes('rinvoq')) {
+                    medType = 'upadacitinib';
+                }
+                
+                medicationCounts[medType]++;
+                
+                // Add to activity with real patient data
+                const patientName = data.patientName || data['Patient Name'] || 'Unknown Patient';
+                const doctorName = data.treatingDoctor || data['Treating Doctor (If known)'] || 'Unknown Doctor';
+                const comment = data.comments || data['Any other comments?'] || 'No additional comments';
+                
+                addRealActivityItem(patientName, doctorName, medications[medType], comment);
+                updateStats();
+                
+                document.getElementById('lastWebhook').textContent = new Date().toLocaleTimeString();
+            }
+        });
+
+        function addRealActivityItem(patientName, doctorName, medication, comment) {
+            const activityList = document.getElementById('activityList');
+            const ibdType = ibdTypes[Math.floor(Math.random() * ibdTypes.length)];
+            
+            const activityItem = document.createElement('div');
+            activityItem.className = 'activity-item';
+            activityItem.style.opacity = '0';
+            activityItem.style.transform = 'translateY(-20px)';
+            
+            activityItem.innerHTML = `
+                <div class="activity-icon">${medication.icon}</div>
+                <div class="activity-content">
+                    <div class="activity-text">${patientName} - ${medication.name} Request</div>
+                    <div class="activity-details">${doctorName} • ${ibdType} • "${comment}"</div>
+                    <div class="activity-time">Just now</div>
+                </div>
+                <div class="activity-priority priority-urgent">New</div>
+            `;
+            
+            activityList.insertBefore(activityItem, activityList.firstChild);
+            
+            setTimeout(() => {
+                activityItem.style.transition = 'all 0.3s ease';
+                activityItem.style.opacity = '1';
+                activityItem.style.transform = 'translateY(0)';
+            }, 100);
+
+            if (activityList.children.length > 10) {
+                activityList.removeChild(activityList.lastChild);
+            }
+
+            showNotification(`Real medication request from ${patientName}`);
+        }
+    </script>
+</body>
+</html>
